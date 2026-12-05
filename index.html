@@ -1,1 +1,169 @@
 
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10172e">
+<title>چالش هوش محمد امین پارسا</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:linear-gradient(145deg,#10172e,#172c49);
+ color:white;font-family:Tahoma,Arial,sans-serif;
+ min-height:100vh;padding:18px;
+}
+.container{max-width:520px;margin:20px auto}
+.card{
+ background:#202d49;border:1px solid #405477;
+ border-radius:22px;padding:24px;
+ box-shadow:0 12px 35px #0005;
+}
+h1{text-align:center;font-size:25px;color:#65d9ff}
+h2{text-align:center;font-size:21px}
+p{text-align:center;line-height:2;color:#d4dfef}
+input,button{
+ width:100%;padding:15px;border-radius:12px;
+ border:0;font-size:16px;margin-top:12px;
+}
+input{background:#101a30;color:white;border:1px solid #536a8d}
+button{background:#16b978;color:white;font-weight:bold;cursor:pointer}
+button:active{transform:scale(.98)}
+.option{background:#344664;text-align:right}
+.option:hover{background:#46648e}
+.small{font-size:13px;color:#aabbd3}
+.top{display:flex;justify-content:space-between;color:#8ee6ff}
+.progress{height:9px;background:#101a30;border-radius:10px;margin:18px 0}
+.bar{height:9px;background:#20d69a;border-radius:10px;width:0}
+.hidden{display:none}
+#feedback{text-align:center;font-weight:bold;min-height:28px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="card" id="home">
+<h1>🎮 چالش هوش ششم</h1>
+<p>به بازی آموزشی محمد امین پارسا خوش آمدی!</p>
+<p>🏆 کلاس ۶/۲</p>
+<input id="player" placeholder="نام بازیکن را وارد کن">
+<button onclick="startGame()">شروع بازی 🚀</button>
+<p class="small">آماده‌ای قهرمان؟ دانش خودت رو امتحان کن!</p>
+</div>
+
+<div class="card hidden" id="game">
+<div class="top">
+<span id="number">سؤال ۱</span>
+<span>⭐ امتیاز: <b id="score">۰</b></span>
+</div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<p id="category"></p>
+<h2 id="question"></h2>
+<div id="answers"></div>
+<p id="feedback"></p>
+<button id="next" class="hidden" onclick="nextQuestion()">سؤال بعدی ←</button>
+</div>
+
+<div class="card hidden" id="result">
+<h1>🏆 آفرین قهرمان!</h1>
+<h2 id="finalName"></h2>
+<p id="finalScore"></p>
+<h2 id="message"></h2>
+<p>محمد امین پارسا | کلاس ۶/۲</p>
+<button onclick="restart()">دوباره بازی کن 🔄</button>
+</div>
+
+</div>
+
+<script>
+const questions=[
+{c:"ریاضی",q:"حاصل ۱۲ × ۸ چند می‌شود؟",a:["۸۶","۹۶","۱۰۶","۹۲"],x:1},
+{c:"ریاضی",q:"نصف عدد ۷۰ چند است؟",a:["۲۵","۳۰","۳۵","۴۰"],x:2},
+{c:"ریاضی",q:"محیط مربعی با ضلع ۵ سانتی‌متر چقدر است؟",a:["۱۰","۱۵","۲۰","۲۵"],x:2},
+{c:"علوم",q:"کدام سیاره به سیاره سرخ معروف است؟",a:["زمین","مریخ","زهره","مشتری"],x:1},
+{c:"علوم",q:"کدام بخش زمین در مرکز آن قرار دارد؟",a:["پوسته","گوشته","هسته","جو"],x:2},
+{c:"علوم",q:"گیاهان برای غذاسازی به چه چیزی نیاز دارند؟",a:["نور خورشید","صدای بلند","شن","پلاستیک"],x:0},
+{c:"فارسی",q:"مخالف کلمه روشن چیست؟",a:["نورانی","تاریک","زیبا","سپید"],x:1},
+{c:"فارسی",q:"کدام کلمه هم‌خانواده علم است؟",a:["عالم","قلم","قلمرو","سلام"],x:0},
+{c:"فارسی",q:"کدام گزینه نام یک پرنده است؟",a:["ماهی","گنجشک","اسب","گربه"],x:1},
+{c:"مطالعات",q:"پایتخت ایران کدام شهر است؟",a:["اصفهان","شیراز","تهران","تبریز"],x:2},
+{c:"مطالعات",q:"آب دریاها و اقیانوس‌ها چه مزه‌ای دارد؟",a:["شیرین","شور","تلخ","بی‌مزه"],x:1},
+{c:"اطلاعات عمومی",q:"در یک هفته چند روز وجود دارد؟",a:["۵","۶","۷","۸"],x:2}
+];
+
+let index=0,score=0,playerName="",answered=false;
+
+function show(id){
+ document.querySelectorAll(".card").forEach(e=>e.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+}
+function startGame(){
+ playerName=document.getElementById("player").value.trim()||"محمد امین پارسا";
+ index=0;score=0;
+ show("game");loadQuestion();
+}
+function loadQuestion(){
+ answered=false;
+ let q=questions[index];
+ document.getElementById("number").innerText="سؤال "+(index+1)+" از "+questions.length;
+ document.getElementById("score").innerText=score;
+ document.getElementById("category").innerText="📚 "+q.c;
+ document.getElementById("question").innerText=q.q;
+ document.getElementById("feedback").innerText="";
+ document.getElementById("next").classList.add("hidden");
+ document.getElementById("bar").style.width=(index/questions.length*100)+"%";
+ let box=document.getElementById("answers");
+ box.innerHTML="";
+ q.a.forEach((answer,i)=>{
+  let b=document.createElement("button");
+  b.className="option";
+  b.innerText=(i+1)+" ـ "+answer;
+  b.onclick=()=>checkAnswer(i,b);
+  box.appendChild(b);
+ });
+}
+function checkAnswer(i,button){
+ if(answered)return;
+ answered=true;
+ let q=questions[index];
+ let buttons=document.querySelectorAll(".option");
+ buttons.forEach((b,j)=>{
+  b.disabled=true;
+  if(j===q.x)b.style.background="#087e59";
+ });
+ if(i===q.x){
+  score+=10;
+  document.getElementById("feedback").innerText="✅ آفرین! جواب درست بود.";
+ }else{
+  document.getElementById("feedback").innerText="❌ جواب درست: "+q.a[q.x];
+  button.style.background="#a63b48";
+ }
+ document.getElementById("score").innerText=score;
+ document.getElementById("next").classList.remove("hidden");
+ document.getElementById("next").innerText=
+ index===questions.length-1?"دیدن نتیجه 🏆":"سؤال بعدی ←";
+}
+function nextQuestion(){
+ index++;
+ if(index<questions.length){
+  loadQuestion();
+ }else{
+  show("result");
+  document.getElementById("finalName").innerText="🌟 "+playerName;
+  document.getElementById("finalScore").innerText=
+  "امتیاز تو: "+score+" از "+questions.length*10;
+  let percent=score/(questions.length*10)*100;
+  document.getElementById("message").innerText=
+  percent>=80?"عالی بود! تو یک نابغه‌ای! 🥇":
+  percent>=50?"آفرین! تلاش خوبی کردی! 🥈":
+  "خسته نباشی! دوباره تلاش کن! 💪";
+ }
+}
+function restart(){
+ show("home");
+ document.getElementById("player").value=playerName;
+}
+</script>
+</body>
+</html>
+
